@@ -50,6 +50,21 @@ The dev server requires a reachable MySQL database; `createKnexDataProvider` is 
 - `src/modules/ui/` — UI components (`Tile.svelte`).
 - `src/routes/` — SvelteKit routes; only `+` layout + page and the catch-all remult API route exist.
 
+## Svelte 5 / SvelteKit v3 best practices
+
+This repo forces **Svelte 5 runes mode** for all files except `node_modules` (see `vite.config.ts`). Follow these runes conventions:
+
+- **`$state`** — only for reactive variables that drive `$derived`, `$effect`, or template updates. Use `$state.raw` for large objects that are only ever reassigned (e.g. API responses), not mutated.
+- **`$derived`** — compute values from state instead of using `$effect` to assign them. Prefer `$derived.by` if you need a function.
+- **`$effect`** — escape hatch, mostly avoid. Never update state inside an effect. Effects don't run on the server, so don't wrap them in `if (browser)`.
+- **`$props`** — treat props as mutable; values depending on props should use `$derived`. Use `onclick={...}` (not `on:click={...}`).
+- **Each blocks** — use keyed each blocks with a unique key (never the index).
+- **Context** — prefer `createContext` over `setContext`/`getContext` for type safety and SSR isolation.
+- **Snippets** — use `{#snippet}` / `{@render}` instead of `<slot>` / `$$slots` / `<svelte:fragment>`.
+- **Stores** — prefer classes with `$state` fields over legacy stores for shared reactivity.
+
+SvelteKit v3 (`@sveltejs/kit@3.5.3`) runs on Vite. Run `svelte-kit sync` (part of `npm run check`) to regenerate `$app/*` types after route changes.
+
 ## Gotchas
 
 - `authEntities.ts` is generated — editing it by hand will be overwritten by `npm run auth:generate`. Edit `src/modules/auth/server/auth.ts` then regenerate.
