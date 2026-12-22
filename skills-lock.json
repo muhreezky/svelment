@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "remult": {
+      "computedHash": "a63adeb4bffb22bb8dda5f26c06c27c209a83e3c1aa54c39b88f3526d9262449",
+      "source": "remult.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://remult.dev",
+      "wellKnownDigest": "sha256:a8a35052e457252d60caf5e6d22b1f390f63e26adcc07452c7dd88030f64da69"
+    },
+    "shadcn-svelte": {
+      "commit": "bca34ee5996de4a66df8be376961b09a1d95cdb2",
+      "computedHash": "22a09d8fa8f7278d23467b167aed562b24810e1fee34da9cb2955375f8613cbf",
+      "skillPath": "skills/shadcn-svelte/SKILL.md",
+      "source": "huntabyte/shadcn-svelte",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

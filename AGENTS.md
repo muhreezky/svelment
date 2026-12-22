@@ -4,13 +4,13 @@ Stack: **SvelteKit + Remult + MySQL + Better-Auth**. Svelte 5 runes mode forced 
 
 ## Commands
 
-| Task | Command |
-|------|---------|
-| Dev server | `npm run dev` |
-| Build | `npm run build` |
-| Preview | `npm run preview` |
-| Typecheck / sync | `npm run check` |
-| Typecheck watch | `npm run check:watch` |
+| Task                     | Command                 |
+| ------------------------ | ----------------------- |
+| Dev server               | `npm run dev`           |
+| Build                    | `npm run build`         |
+| Preview                  | `npm run preview`       |
+| Typecheck / sync         | `npm run check`         |
+| Typecheck watch          | `npm run check:watch`   |
 | Regenerate auth entities | `npm run auth:generate` |
 
 Always run `npm run check` before committing (runs `svelte-kit sync` then `svelte-check`).
@@ -49,6 +49,19 @@ The dev server requires a reachable MySQL database; `createKnexDataProvider` is 
 - `src/modules/auth/` — auth domain: entities, roles, server config, Better-Auth auth object, Svelte component (`Auth.svelte`).
 - `src/modules/ui/` — UI components (`Tile.svelte`).
 - `src/routes/` — SvelteKit routes; only `+` layout + page and the catch-all remult API route exist.
+
+## UI components — always use shadcn-svelte
+
+Do not write custom styled markup (`div`s, `span`s, `hr`s, etc.) for UI. Always use **shadcn-svelte** components:
+
+- **Before adding UI**, check if a shadcn-svelte component already exists (button, card, dialog, input, badge, separator, skeleton, etc.). Use it instead of writing custom HTML/CSS.
+- **Install components** with the preserved shadcn-svelte CLI commands using the project's package runner:
+  - `npx shadcn-svelte@latest add <component>` — add a component
+  - `npx shadcn-svelte@latest add` — browse available components interactively
+  - `npx shadcn-svelte@latest update <component>` — pull latest registry version
+  - `npx shadcn-svelte@latest init` — initialize shadcn-svelte in the project (first time only)
+- **Match import aliases** from `components.json` (often `$lib/components/ui/...`), not hardcoded paths. In this repo the JS import alias is `#lib`, but shadcn-svelte component imports use the path from `components.json`.
+- Follow shadcn-svelte composition rules: `Field.FieldGroup` + `Field.Field` for forms, keyed each blocks, `data-icon` on icons in buttons, `gap-*` for spacing, `size-*` for equal dimensions, semantic colors (`bg-primary`, `text-muted-foreground`) over raw values.
 
 ## Svelte 5 / SvelteKit v3 best practices
 
