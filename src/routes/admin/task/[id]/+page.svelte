@@ -1,6 +1,6 @@
 <script lang="ts">
   import { remult } from "remult";
-  import { Task } from "../../../../modules/crud/Task";
+  import { Task } from "../../../../shared/entities/Task";
   import type { PageData, Actions } from "./$types";
 
   let data: PageData = $props();
@@ -37,7 +37,7 @@
         <input type="checkbox" bind:checked={item.completed} /> Completed
       </label>
   <button type="submit">Save</button>
-  <a href="../">Cancel</a>
+  <a href="./">Cancel</a>
 </form>
 
 <style>

@@ -6,15 +6,12 @@ const command = args[0];
 
 async function main() {
   if (command === "scaffold") {
-    const entityPath = args[1];
-    const entityName = args[2];
-    if (!entityPath || !entityName) {
-      console.error(
-        "Usage: svelment scaffold <entity-path> <EntityName>",
-      );
+    const entityName = args[1];
+    if (!entityName) {
+      console.error("Usage: svelment scaffold <EntityName>");
       process.exit(1);
     }
-    await scaffold({ entityPath, entityName });
+    await scaffold({ entityName });
     return;
   }
 
@@ -23,10 +20,10 @@ async function main() {
 Usage: svelment <command>
 
 Commands:
-  scaffold <entity-path> <EntityName>  Generate CRUD admin pages from a Remult entity
+  scaffold <EntityName>  Generate CRUD admin pages from a Remult entity
 
 Examples:
-  svelment scaffold src/modules/auth/authEntities.ts User
+  svelment scaffold Task
 `);
     return;
   }

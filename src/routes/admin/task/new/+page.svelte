@@ -1,6 +1,6 @@
 <script lang="ts">
   import { remult } from "remult";
-  import { Task } from "../../../../modules/crud/Task";
+  import { Task } from "../../../../shared/entities/Task";
   import type { PageData, Actions } from "./$types";
 
   let data: PageData = $props();

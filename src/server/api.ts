@@ -3,7 +3,8 @@ import { createKnexDataProvider } from "remult/remult-knex";
 import { MYSQL_HOST, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_PORT, ROLES_SUPER_ADMIN_EMAILS } from "$app/env/private";
 import { building } from "$app/env";
 import { auth } from "../modules/auth/server/index";
-  
+import { Task } from "#shared/entities/Task.ts";
+
 export const api = remultApi({
   dataProvider: building ? undefined : createKnexDataProvider({
     client: "mysql2",
@@ -19,5 +20,6 @@ export const api = remultApi({
     auth({
       ROLES_SUPER_ADMIN_EMAILS: ROLES_SUPER_ADMIN_EMAILS,
     }),
-  ],
+    ],
+  entities: [Task]
 });

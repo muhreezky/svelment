@@ -9,7 +9,8 @@
   "imports": {
     "#lib": "./src/lib/index.js",
     "#lib/*": "./src/lib/*",
-    "#modules/*": "./src/modules/*"
+    "#modules/*": "./src/modules/*",
+    "#shared/*": "./src/shared/*"
   },
   "scripts": {
     "dev": "vite dev",

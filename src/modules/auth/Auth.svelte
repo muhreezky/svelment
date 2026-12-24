@@ -18,7 +18,7 @@
 
 <Tile title="Auth" status="Success" subtitle="" className="auth" width="half">
   {#if remult.authenticated()}
-    {@const roles = remult.user?.roles ?? []}
+    {const roles = remult.user?.roles ?? []}
     <p>
       You are authenticated as <strong>{remult.user?.name}</strong>
       <br />

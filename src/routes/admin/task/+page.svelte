@@ -2,7 +2,7 @@
   import type { PageData } from "./$types";
   import { invalidateAll } from "$app/navigation";
   import { remult } from "remult";
-  import { Task } from "../../../modules/crud/Task";
+  import { Task } from "../../../shared/entities/Task";
 
   let data: PageData = $props();
   const items = $derived((data.items ?? []) as Task[]);
@@ -16,7 +16,7 @@
 
 <div class="admin-page">
   <h1>Tasks</h1>
-  <p><a href="./new">New Task</a></p>
+  <p><a href="./task/new">New Task</a></p>
 
   <table>
     <thead>
@@ -27,7 +27,7 @@
         <tr>
           <td>{item.title}</td><td>{item.description}</td><td>{item.completed}</td><td>{item.createdAt}</td>
           <td>
-            <a href="./{item.id}">Edit</a>
+            <a href="./task/{item.id}">Edit</a>
             <button onclick={() => deleteItem(item.id)}>Delete</button>
           </td>
         </tr>

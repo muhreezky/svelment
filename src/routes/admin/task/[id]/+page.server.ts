@@ -1,5 +1,5 @@
 import { remult } from "remult";
-import { Task } from "../../../../modules/crud/Task";
+import { Task } from "../../../../shared/entities/Task";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {

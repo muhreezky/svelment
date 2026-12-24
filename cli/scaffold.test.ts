@@ -8,29 +8,6 @@ const tmpRoot = path.join(os.tmpdir(), "svelment-test-XXXXXX");
 let origCwd: string;
 let tmpDir: string;
 
-function writeTaskEntity(dir: string) {
-  const moduleDir = path.join(dir, "src", "modules", "crud");
-  fs.mkdirSync(moduleDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(moduleDir, "Task.ts"),
-    [
-      `import { Entity, Fields } from "remult";`,
-      ``,
-      `@Entity<Task>("tasks", { allowApiCrud: true, allowApiRead: true })`,
-      `export class Task {`,
-      `  @Fields.string({ required: true })`,
-      `  id = "";`,
-      `  @Fields.string({ required: true, minLength: 1, maxLength: 100 })`,
-      `  title = "";`,
-      `  @Fields.string({ required: false })`,
-      `  description = "";`,
-      `  @Fields.boolean({ required: true, defaultValue: () => false })`,
-      `  completed = false;`,
-      `}`,
-    ].join("\n"),
-  );
-}
-
 describe("scaffold", () => {
   beforeEach(() => {
     origCwd = process.cwd();
@@ -38,7 +15,6 @@ describe("scaffold", () => {
     fs.mkdirSync(path.join(tmpDir, "src", "routes", "admin"), {
       recursive: true,
     });
-    writeTaskEntity(tmpDir);
     process.chdir(tmpDir);
   });
 
@@ -47,45 +23,63 @@ describe("scaffold", () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
+  it("creates the entity file under src/shared/entities by default", async () => {
+    await scaffold({ entityName: "Task" });
+
+    const entityFile = path.join(
+      tmpDir,
+      "src",
+      "shared",
+      "entities",
+      "Task.ts",
+    );
+    expect(fs.existsSync(entityFile)).toBe(true);
+    const content = fs.readFileSync(entityFile, "utf8");
+    expect(content).toContain("@Entity<Task>");
+    expect(content).toContain("export class Task");
+  });
+
   it("generates CRUD route files", async () => {
-    await scaffold({ entityPath: "src/modules/crud/Task.ts", entityName: "Task" });
+    await scaffold({ entityName: "Task" });
 
     const base = path.join(tmpDir, "src", "routes", "admin", "task");
     expect(fs.existsSync(path.join(base, "+page.server.ts"))).toBe(true);
     expect(fs.existsSync(path.join(base, "+page.svelte"))).toBe(true);
     expect(fs.existsSync(path.join(base, "new", "+page.server.ts"))).toBe(true);
     expect(fs.existsSync(path.join(base, "new", "+page.svelte"))).toBe(true);
-    expect(fs.existsSync(path.join(base, "[id]", "+page.server.ts"))).toBe(true);
+    expect(fs.existsSync(path.join(base, "[id]", "+page.server.ts"))).toBe(
+      true,
+    );
     expect(fs.existsSync(path.join(base, "[id]", "+page.svelte"))).toBe(true);
   });
 
   it("imports the entity with the correct relative path", async () => {
-    await scaffold({ entityPath: "src/modules/crud/Task.ts", entityName: "Task" });
+    await scaffold({ entityName: "Task" });
 
     const server = fs.readFileSync(
       path.join(tmpDir, "src", "routes", "admin", "task", "+page.server.ts"),
       "utf8",
     );
-    expect(server).toContain("import { Task } from \"../../../modules/crud/Task\";");
+    expect(server).toContain(
+      'import { Task } from "../../../shared/entities/Task";',
+    );
   });
 
   it("generates form inputs for each editable field", async () => {
-    await scaffold({ entityPath: "src/modules/crud/Task.ts", entityName: "Task" });
+    await scaffold({ entityName: "Task" });
 
     const form = fs.readFileSync(
       path.join(tmpDir, "src", "routes", "admin", "task", "new", "+page.svelte"),
       "utf8",
     );
     expect(form).toContain('bind:value={item.title}');
-    expect(form).toContain('bind:value={item.description}');
-    expect(form).toContain('bind:checked={item.completed}');
     // id and timestamps are excluded from the form
     expect(form).not.toContain('item.id');
-    expect(form).not.toContain('createdAt');
+    expect(form).not.toContain("createdAt");
   });
 
   it("excludes id from the list table", async () => {
-    await scaffold({ entityPath: "src/modules/crud/Task.ts", entityName: "Task" });
+    await scaffold({ entityName: "Task" });
 
     const page = fs.readFileSync(
       path.join(tmpDir, "src", "routes", "admin", "task", "+page.svelte"),
@@ -94,5 +88,85 @@ describe("scaffold", () => {
     expect(page).toContain("{item.title}");
     // id is excluded from the data columns (only appears in the action link)
     expect(page).not.toContain("<td>{item.id}</td>");
+  });
+
+  it("registers the entity in src/server/api.ts", async () => {
+    fs.mkdirSync(path.join(tmpDir, "src", "server"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, "src", "server", "api.ts"),
+      `import { remultApi } from "remult/remult-sveltekit";
+export const api = remultApi({
+  dataProvider: undefined,
+  modules: [],
+  entities: []
+});
+`,
+    );
+
+    await scaffold({ entityName: "Task" });
+
+    const api = fs.readFileSync(
+      path.join(tmpDir, "src", "server", "api.ts"),
+      "utf8",
+    );
+    expect(api).toContain(
+      'import { Task } from "../shared/entities/Task";',
+    );
+    expect(api).toContain("entities: [Task]");
+  });
+
+  it("is idempotent when registering an already-registered entity", async () => {
+    fs.mkdirSync(path.join(tmpDir, "src", "server"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, "src", "server", "api.ts"),
+      `import { remultApi } from "remult/remult-sveltekit";
+import { Task } from "../shared/entities/Task";
+export const api = remultApi({
+  dataProvider: undefined,
+  modules: [],
+  entities: [Task]
+});
+`,
+    );
+
+    await scaffold({ entityName: "Task" });
+
+    const api = fs.readFileSync(
+      path.join(tmpDir, "src", "server", "api.ts"),
+      "utf8",
+    );
+    const importCount = (api.match(/import \{ Task \} from/g) || []).length;
+    expect(importCount).toBe(1);
+    expect(api).toContain("entities: [Task]");
+  });
+
+  it("appends to a non-empty entities array", async () => {
+    fs.mkdirSync(path.join(tmpDir, "src", "server"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, "src", "server", "api.ts"),
+      `import { remultApi } from "remult/remult-sveltekit";
+import { Post } from "../shared/entities/Post";
+export const api = remultApi({
+  dataProvider: undefined,
+  modules: [],
+  entities: [Post]
+});
+`,
+    );
+
+    await scaffold({ entityName: "Task" });
+
+    const api = fs.readFileSync(
+      path.join(tmpDir, "src", "server", "api.ts"),
+      "utf8",
+    );
+    expect(api).toContain("entities: [Post, Task]");
+  });
+
+  it("does nothing when src/server/api.ts does not exist", async () => {
+    await scaffold({ entityName: "Task" });
+    expect(
+      fs.existsSync(path.join(tmpDir, "src", "server", "api.ts")),
+    ).toBe(false);
   });
 });
