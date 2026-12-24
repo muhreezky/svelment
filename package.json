@@ -10,7 +10,8 @@
     "#lib": "./src/lib/index.js",
     "#lib/*": "./src/lib/*",
     "#modules/*": "./src/modules/*",
-    "#shared/*": "./src/shared/*"
+    "#shared/*": "./src/shared/*",
+    "#server/*": "./src/server/*"
   },
   "scripts": {
     "dev": "vite dev",
