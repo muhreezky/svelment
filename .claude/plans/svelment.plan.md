@@ -129,4 +129,4 @@ npx svelment scaffold src/modules/auth/authEntities.ts User
 | File | Action | Why |
 |---|---|---|
 | `package.json` | UPDATE | Added `"bin": { "svelment": "./cli/index.ts" }` so `npx svelment` resolves |
-
+| `cli/index.ts` symlink | CREATE | Symlink `svelment` -> `cli/index.ts` for direct CLI invocation |
