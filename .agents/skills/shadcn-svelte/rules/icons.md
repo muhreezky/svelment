@@ -2,6 +2,8 @@
 
 **Always use the project's configured `iconLibrary` for imports.** Check the `iconLibrary` field in `components.json`: `lucide` → `@lucide/svelte`, `tabler` → `@tabler/icons-svelte`, etc. Never assume `@lucide/svelte`.
 
+**Never rewrite SVG markup for icons.** Install and import from `@lucide/svelte` instead of authoring SVG inline or importing raw SVG files. Custom SVGs duplicate icon library assets and break icon sizing, color, and accessibility handling.
+
 ---
 
 ## Icons in Button use data-icon attribute

@@ -27,7 +27,9 @@ Build a CLI (`npx svelment`) that inspects a Remult entity and auto-generates a 
 | File | Action | Why |
 |---|---|---|
 | `cli/index.ts` | CREATE | CLI entry point (`npx svelment`): parse args, scaffold command, read Remult entity, generate admin files. |
-| `cli/scaffold.ts` | CREATE | Core generation logic: read entity fields via Remult metadata, generate list/create/edit route + page + shadcn-svelte components. |
+| `cli/scaffold.ts` | CREATE | Core generation logic: read entity fields via Remult metadata, generate list/create/edit route + page using reusable CrudList/CrudForm components. |
+| `src/lib/components/ui/crud-list/` | CREATE | Reusable shadcn-svelte table component for CRUD list pages (props: entityName, resource, columns, items, onEdit, onDelete). |
+| `src/lib/components/ui/crud-form/` | CREATE | Reusable shadcn-svelte form component for CRUD create/edit pages (props: entityName, resource, action, item, fields, error). |
 | `cli/templates/*.ts` / `cli/templates/*.svelte` | CREATE | Handlebars-ish string templates for generated list page, form page, and shadcn-svelte table/form components. |
 | `package.json` | UPDATE | Add `bin` entry pointing to CLI, add `svelment` package name/export so `npx svelment` works, add dev dependency on a template/fs helper if needed. |
 | `src/modules/crud/` (new module) | CREATE | Example/domain module showing how a generated Remult entity + module is wired into `src/server/api.ts` `modules` array. |
@@ -52,7 +54,7 @@ Build a CLI (`npx svelment`) that inspects a Remult entity and auto-generates a 
 - **Validate**: `npx shadcn-svelte@latest add table card input button badge separator dialog` installs needed components; generated `.svelte` passes `svelte-check`.
 
 ### Task 4: SvelteKit route + page generation
-- **Action**: Generate `+page.svelte`, `+page.server.ts` (load/actions calling Remult repository), and route files under `src/routes/admin/[resource]/` using the Remult data provider pattern (`remult.repo(Entity)`).
+- **Action**: Generate `+page.svelte`, `+page.server.ts` (load/actions calling Remult repository), and route files under `src/routes/(panel)/admin/[resource]/` using the Remult data provider pattern (`remult.repo(Entity)`).
 - **Mirror**: `src/routes/api/[...remult]/+server.ts` and `src/routes/+layout.server.ts` (`remult.user` load pattern); `src/server/api.ts` data provider pattern.
 - **Validate**: `npm run check` passes (svelte-kit sync + svelte-check); generated routes typecheck.
 
@@ -116,7 +118,11 @@ npx svelment scaffold src/modules/auth/authEntities.ts User
 | `cli/scaffold.test.ts` | CREATE — vitest tests for scaffold output |
 | `cli/index.test.ts` | CREATE — vitest test for CLI entry |
 | `src/modules/crud/Task.ts` | CREATE — sample Remult entity used for smoke test |
-| `src/routes/admin/task/` | CREATE — generated CRUD pages (list/create/edit) |
+| `src/routes/(panel)/admin/task/` | CREATE — generated CRUD pages (list/create/edit) |
+| `src/lib/components/ui/crud-list/crud-list.svelte` | CREATE — reusable CrudList component |
+| `src/lib/components/ui/crud-list/index.ts` | CREATE — CrudList barrel export |
+| `src/lib/components/ui/crud-form/crud-form.svelte` | CREATE — reusable CrudForm component |
+| `src/lib/components/ui/crud-form/index.ts` | CREATE — CrudForm barrel export |
 
 ## Files Changed
 

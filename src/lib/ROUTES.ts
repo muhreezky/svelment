@@ -9,12 +9,7 @@
  * PAGES
  */
 const PAGES = {
-  "/": `/`,
-  "/admin/task": `/admin/task`,
-  "/admin/task/[id]": (params: { id: (string | number) }) => {
-    return `/admin/task/${encodeParam(params['id'])}`
-  },
-  "/admin/task/new": `/admin/task/new`
+  "/": `/`
 }
 
 /**
@@ -28,13 +23,7 @@ const SERVERS = {
  * ACTIONS
  */
 const ACTIONS = {
-  "update /admin/task/[id]": (params: { id: (string | number) }) => {
-    return `/admin/task/${encodeParam(params['id'])}?/update`
-  },
-  "delete /admin/task/[id]": (params: { id: (string | number) }) => {
-    return `/admin/task/${encodeParam(params['id'])}?/delete`
-  },
-  "default /admin/task/new": `/admin/task/new`
+  
 }
 
 /**
@@ -154,9 +143,9 @@ export function route<T extends keyof AllTypes>(key: T, ...params: any[]): strin
 * ```
 */
 export type KIT_ROUTES = {
-  PAGES: { '/': never, '/admin/task': never, '/admin/task/[id]': 'id', '/admin/task/new': never }
+  PAGES: { '/': never }
   SERVERS: Record<string, never>
-  ACTIONS: { 'update /admin/task/[id]': 'id', 'delete /admin/task/[id]': 'id', 'default /admin/task/new': never }
+  ACTIONS: Record<string, never>
   LINKS: Record<string, never>
-  Params: { 'id': never }
+  Params: Record<string, never>
 }

@@ -39,10 +39,10 @@ describe("scaffold", () => {
     expect(content).toContain("export class Task");
   });
 
-  it("generates CRUD route files", async () => {
+  it("generates CRUD route files under the (panel) route group", async () => {
     await scaffold({ entityName: "Task" });
 
-    const base = path.join(tmpDir, "src", "routes", "admin", "task");
+    const base = path.join(tmpDir, "src", "routes", "(panel)", "admin", "task");
     expect(fs.existsSync(path.join(base, "+page.server.ts"))).toBe(true);
     expect(fs.existsSync(path.join(base, "+page.svelte"))).toBe(true);
     expect(fs.existsSync(path.join(base, "new", "+page.server.ts"))).toBe(true);
@@ -57,37 +57,71 @@ describe("scaffold", () => {
     await scaffold({ entityName: "Task" });
 
     const server = fs.readFileSync(
-      path.join(tmpDir, "src", "routes", "admin", "task", "+page.server.ts"),
+      path.join(
+        tmpDir,
+        "src",
+        "routes",
+        "(panel)",
+        "admin",
+        "task",
+        "+page.server.ts",
+      ),
       "utf8",
     );
     expect(server).toContain(
-      'import { Task } from "../../../shared/entities/Task";',
+      'import { Task } from "../../../../shared/entities/Task";',
     );
   });
 
-  it("generates form inputs for each editable field", async () => {
+  it("uses CrudForm component for the form page", async () => {
     await scaffold({ entityName: "Task" });
 
     const form = fs.readFileSync(
-      path.join(tmpDir, "src", "routes", "admin", "task", "new", "+page.svelte"),
+      path.join(
+        tmpDir,
+        "src",
+        "routes",
+        "(panel)",
+        "admin",
+        "task",
+        "new",
+        "+page.svelte",
+      ),
       "utf8",
     );
-    expect(form).toContain('bind:value={item.title}');
-    // id and timestamps are excluded from the form
-    expect(form).not.toContain('item.id');
+    expect(form).toContain("import { CrudForm");
+    expect(form).toContain("crud-form");
+    expect(form).toContain("<CrudForm");
+    expect(form).toContain('action="Create"');
+    expect(form).toContain('entityName="Task"');
+    expect(form).toContain('resource="task"');
+    // id and timestamps are excluded from the form fields
+    expect(form).not.toContain("name: 'id'");
     expect(form).not.toContain("createdAt");
   });
 
-  it("excludes id from the list table", async () => {
+  it("uses CrudList component for the list page", async () => {
     await scaffold({ entityName: "Task" });
 
     const page = fs.readFileSync(
-      path.join(tmpDir, "src", "routes", "admin", "task", "+page.svelte"),
+      path.join(
+        tmpDir,
+        "src",
+        "routes",
+        "(panel)",
+        "admin",
+        "task",
+        "+page.svelte",
+      ),
       "utf8",
     );
-    expect(page).toContain("{item.title}");
-    // id is excluded from the data columns (only appears in the action link)
-    expect(page).not.toContain("<td>{item.id}</td>");
+    expect(page).toContain("import { CrudList");
+    expect(page).toContain("crud-list");
+    expect(page).toContain("<CrudList");
+    expect(page).toContain('entityName="Task"');
+    expect(page).toContain('resource="task"');
+    // id is excluded from the list columns
+    expect(page).not.toContain("key: 'id'");
   });
 
   it("registers the entity in src/server/api.ts", async () => {

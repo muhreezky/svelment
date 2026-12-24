@@ -23,8 +23,8 @@ const ENTITIES_DIR = join("src", "shared", "entities");
  * Reads the entity source file (defaulting to
  * `src/shared/entities/<EntityName>.ts`, creating it with a minimal
  * `@Entity` definition when absent), introspects its fields, and writes
- * SvelteKit route files under `src/routes/admin/<resource>/` that provide
- * list, create and edit pages backed by `remult.repo(Entity)`.
+ * SvelteKit route files under `src/routes/(panel)/admin/<resource>/` that
+ * provide list, create and edit pages backed by `remult.repo(Entity)`.
  *
  * The generated files use plain Svelte HTML elements so they build without
  * requiring any additional UI library to be installed.
@@ -50,7 +50,7 @@ export async function scaffold(options: {
     const entityInfo = loadEntity(entityPath);
     entityInfo.entityName = entityName;
     const resource = kebabCase(entityName);
-    const routesDir = join(rootDir, "src", "routes", "admin", resource);
+    const routesDir = join(rootDir, "src", "routes", "(panel)", "admin", resource);
 
     // Import path relative to each generated file's directory.
     const importPathList = toPosix(relative(routesDir, absEntityPath)).replace(
@@ -61,6 +61,14 @@ export async function scaffold(options: {
         relative(join(routesDir, "new"), absEntityPath),
     ).replace(/\.(ts|svelte)$/, "");
 
+    // Component import paths relative to each generated file's directory.
+    const crudListImportPath = toPosix(
+        relative(routesDir, join(rootDir, "src", "lib", "components", "ui", "crud-list")),
+    );
+    const crudFormImportPath = toPosix(
+        relative(join(routesDir, "new"), join(rootDir, "src", "lib", "components", "ui", "crud-form")),
+    );
+
     mkdirSync(routesDir, { recursive: true });
 
     writeFileSync(
@@ -69,7 +77,7 @@ export async function scaffold(options: {
     );
     writeFileSync(
         join(routesDir, "+page.svelte"),
-        renderListPage(entityInfo, resource, importPathList),
+        renderListPage(entityInfo, resource, importPathList, crudListImportPath),
     );
 
     const newDir = join(routesDir, "new");
@@ -87,6 +95,7 @@ export async function scaffold(options: {
             importPathSub,
             false,
             `new ${entityInfo.entityName}()`,
+            crudFormImportPath,
         ),
     );
 
@@ -105,10 +114,11 @@ export async function scaffold(options: {
             importPathSub,
             true,
             `$derived(data.item ?? new ${entityInfo.entityName}())`,
+            crudFormImportPath,
         ),
     );
 
-    console.log(`Generated CRUD resource at src/routes/admin/${resource}/`);
+    console.log(`Generated CRUD resource at src/routes/(panel)/admin/${resource}/`);
 
     await registerEntityInApi(entityPath, entityName);
 }
@@ -246,23 +256,6 @@ function listFields(fields: FieldInfo[]): FieldInfo[] {
     );
 }
 
-function inputMarkup(f: FieldInfo): string {
-    const name = f.name;
-    switch (f.type) {
-        case "boolean":
-            return `<label class="checkbox">
-        <input type="checkbox" bind:checked={item.${name}} /> ${label(name)}
-      </label>`;
-        case "date":
-            return `<input type="date" bind:value={item.${name}} />`;
-        case "number":
-            return `<input type="number" bind:value={item.${name}} />`;
-        default:
-            const type = f.email ? "email" : "text";
-            return `<input type="${type}" bind:value={item.${name}} />`;
-    }
-}
-
 /** Expression to read a form field value with an appropriate cast. */
 function formValue(f: FieldInfo, formVar = "data"): string {
     switch (f.type) {
@@ -310,18 +303,26 @@ function renderListPage(
     info: EntityInfo,
     resource: string,
     entityImportPath: string,
+    crudListImportPath: string,
 ): string {
     const fields = listFields(info.fields);
-    const headers = fields.map((f) => `<th>${label(f.name)}</th>`).join("");
-    const rows = fields.map((f) => `<td>{item.${f.name}}</td>`).join("");
+    const columns = fields.map((f) => ({
+        key: f.name,
+        label: label(f.name),
+        type: f.type,
+    }));
+    const columnsJson = JSON.stringify(columns, null, 2);
     return `<script lang="ts">
   import type { PageData } from "./\$types";
   import { invalidateAll } from "\$app/navigation";
   import { remult } from "remult";
   import { ${info.entityName} } from "${entityImportPath}";
+  import { CrudList, type CrudColumn } from "${crudListImportPath}";
 
   let data: PageData = $props();
   const items = $derived((data.items ?? []) as ${info.entityName}[]);
+
+  const columns: CrudColumn[] = ${columnsJson};
 
   async function deleteItem(id: string) {
     if (!confirm("Delete this item?")) return;
@@ -330,37 +331,19 @@ function renderListPage(
   }
 </script>
 
-<div class="admin-page">
-  <h1>${label(info.entityName)}s</h1>
-  <p><a href="./${resource}/new">New ${label(info.entityName)}</a></p>
-
-  <table>
-    <thead>
-      <tr>${headers}</tr>
-    </thead>
-    <tbody>
-      {#each items as item (item.id)}
-        <tr>
-          ${rows}
-          <td>
-            <a href="./${resource}/{item.id}">Edit</a>
-            <button onclick={() => deleteItem(item.id)}>Delete</button>
-          </td>
-        </tr>
-      {/each}
-    </tbody>
-  </table>
-</div>
+<CrudList
+  entityName="${info.entityName}"
+  resource="${resource}"
+  {columns}
+  {items}
+  onEdit={(id) => {
+    location.href = "./${resource}/" + id;
+  }}
+  onDelete={deleteItem}
+/>
 
 <style>
   .admin-page { padding: 1.5rem; max-width: 900px; }
-  h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
-  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-  th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
-  a { color: #2563eb; text-decoration: underline; }
-  a:hover { text-decoration: none; }
-  button { background: #ef4444; color: #fff; border: none; padding: 0.25rem 0.5rem; cursor: pointer; }
-  button:hover { background: #dc2626; }
 </style>
 `;
 }
@@ -425,9 +408,19 @@ function renderFormPage(
     entityImportPath: string,
     isEdit: boolean,
     itemInit: string,
+    crudFormImportPath: string,
 ): string {
     const fields = editableFields(info.fields);
-    const inputs = fields.map((f) => inputMarkup(f)).join("\n");
+    const fieldsJson = JSON.stringify(
+        fields.map((f) => ({
+            name: f.name,
+            type: f.type,
+            email: f.email,
+            required: f.required,
+        })),
+        null,
+        2,
+    );
     const formAction = isEdit ? "update" : "default";
     const repoCall = isEdit
         ? `await remult.repo(${info.entityName}).update(id, item);`
@@ -436,9 +429,12 @@ function renderFormPage(
   import { remult } from "remult";
   import { ${info.entityName} } from "${entityImportPath}";
   import type { PageData, Actions } from "./\$types";
+  import { CrudForm, type CrudField } from "${crudFormImportPath}";
 
   let data: PageData = $props();
   const item = ${itemInit};
+
+  const fields: CrudField[] = ${fieldsJson};
 
   let error = $state("");
 
@@ -460,22 +456,17 @@ function renderFormPage(
   };
 </script>
 
-<h1>${action} ${label(info.entityName)}</h1>
-{#if error}
-  <p style="color:red">{error}</p>
-{/if}
-<form method="POST"${isEdit ? ` action="?/update"` : ""}>
-  ${inputs}
-  <button type="submit">Save</button>
-  <a href="./">Cancel</a>
-</form>
+<CrudForm
+  entityName="${info.entityName}"
+  resource="${resource}"
+  action="${action}"
+  {item}
+  {fields}
+  {error}
+/>
 
 <style>
   form { display: flex; flex-direction: column; gap: 0.75rem; max-width: 400px; margin-top: 1rem; }
-  label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
-  input { padding: 0.4rem; font-size: 1rem; }
-  button { padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
-  a { color: #2563eb; text-decoration: underline; margin-left: 0.5rem; }
 </style>
 `;
 }
