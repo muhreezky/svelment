@@ -124,9 +124,47 @@ npx svelment scaffold src/modules/auth/authEntities.ts User
 | `src/lib/components/ui/crud-form/crud-form.svelte` | CREATE — reusable CrudForm component |
 | `src/lib/components/ui/crud-form/index.ts` | CREATE — CrudForm barrel export |
 
+## UI Foundation: Public Landing Page + Dark Mode (additional work)
+
+Beyond milestone #1, the following UI foundation work was completed using shadcn-svelte components:
+
+### Landing page (`src/routes/+page.svelte`)
+Rewrote the public landing page to use shadcn-svelte components instead of custom markup:
+- `Card.Root`/`Card.Header`/`Card.Title`/`Card.Description`/`Card.Content`/`Card.Footer` for structured layout
+- Four feature cards (SvelteKit, MySQL, Better-Auth, Remult) with `Badge variant="secondary"` tech tags
+- `Separator orientation="vertical"` in footer
+- `Button` CTAs ("Explore the docs", "GitHub")
+- Removed custom `div`/`span` markup and old `styles.css` import
+
+### Header component (`src/lib/components/ui/header/`)
+- `header.svelte` — nav with `Badge` brand, `Separator` vertical divider, `Badge` label, `ThemeToggle`, `Button` (Sign in/Get started)
+- `index.ts` — barrel export
+- Imported into `src/routes/+layout.svelte` so the header renders on every page
+
+### Dark mode (`src/lib/components/ui/theme-toggle/`)
+- `theme-toggle.svelte` — `Button size="icon"` with `SunIcon`/`MoonIcon` from `@lucide/svelte`, toggles `dark` class on `document.documentElement`, persists to `localStorage`, respects `prefers-color-scheme`
+- `index.ts` — barrel export
+- `src/app.css` — added dark theme CSS variables under `.dark` class (inverted color scheme)
+
+### Validation
+- `npm run check` — 0 errors, 0 warnings
+- `npm run build` — production build succeeds
+
+## Files Created
+
+| File | Action |
+|---|---|
+| `src/lib/components/ui/header/header.svelte` | CREATE — Header nav component |
+| `src/lib/components/ui/header/index.ts` | CREATE — Header barrel export |
+| `src/lib/components/ui/theme-toggle/theme-toggle.svelte` | CREATE — Dark/light mode toggle |
+| `src/lib/components/ui/theme-toggle/index.ts` | CREATE — ThemeToggle barrel export |
+
 ## Files Changed
 
 | File | Action | Why |
 |---|---|---|
 | `package.json` | UPDATE | Added `"bin": { "svelment": "./cli/index.ts" }` so `npx svelment` resolves |
 | `cli/index.ts` symlink | CREATE | Symlink `svelment` -> `cli/index.ts` for direct CLI invocation |
+| `src/routes/+page.svelte` | UPDATE | Rewrote landing page using shadcn-svelte Card, Button, Badge, Separator |
+| `src/routes/+layout.svelte` | UPDATE | Added `<Header />` above `{@render children?.()}` so header renders on all pages |
+| `src/app.css` | UPDATE | Added dark theme CSS variables under `.dark` class |
