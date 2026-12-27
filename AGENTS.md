@@ -50,6 +50,18 @@ The dev server requires a reachable MySQL database; `createKnexDataProvider` is 
 - `src/modules/ui/` — UI components (`Tile.svelte`).
 - `src/routes/` — SvelteKit routes; only `+` layout + page and the catch-all remult API route exist.
 
+## Import aliases
+
+Import via `package.json` `"imports"` path aliases, not relative paths:
+
+- `#lib` → `./src/lib/*`
+- `#modules/*` → `./src/modules/*`
+- `#shared/*` → `./src/shared/*`
+- `#server/*` → `./src/server/*`
+- `#components/*` → `./src/lib/components/*`
+
+Keep `vite.config.ts` runes mode and `tsconfig.json` path mapping in sync with `package.json` `"imports"`.
+
 ## UI components — always use shadcn-svelte
 
 Do not write custom styled markup (`div`s, `span`s, `hr`s, etc.) for UI. Always use **shadcn-svelte** components:
