@@ -4,7 +4,14 @@
     "strict": true,
     "experimentalDecorators": true,
     "types": ["$app/types", "node"],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "#lib/*": ["./src/lib/*"],
+      "#modules/*": ["./src/modules/*"],
+      "#shared/*": ["./src/shared/*"],
+      "#server/*": ["./src/server/*"],
+      "#components/*": ["./src/lib/components/*/index.ts"],
+    }
   },
   "include": ["src", "vite.config.ts"]
 }

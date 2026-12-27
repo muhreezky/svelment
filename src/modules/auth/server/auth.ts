@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { remultAdapter } from "remult/module/better-auth";
 import { BETTER_AUTH_SECRET, ORIGIN } from "$app/env/private";
-import { authEntities } from "../authEntities";
+import { authEntities } from "#modules/auth/authEntities";
 
 export const auth = betterAuth({
   secret: BETTER_AUTH_SECRET,

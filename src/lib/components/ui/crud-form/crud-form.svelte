@@ -3,9 +3,15 @@
 
 	export interface CrudField {
 		name: string;
+		label: string;
 		type: "string" | "number" | "boolean" | "date";
-		email?: boolean;
-		required?: boolean;
+		inputType: "text" | "email" | "number" | "date" | "checkbox";
+		required: boolean;
+		minLength?: number;
+		maxLength?: number;
+		email: boolean;
+		unique: boolean;
+		messages: string[];
 	}
 
 	export interface CrudFormProps extends HTMLAttributes<HTMLDivElement> {
@@ -20,12 +26,12 @@
 
 <script lang="ts">
 	import { cn } from "#lib/utils.js";
-	import { Input } from "../input";
-	import { Button } from "../button";
-	import { Card } from "../card";
-	import { CardHeader } from "../card";
-	import { CardTitle } from "../card";
-	import { CardContent } from "../card";
+	import { Input } from "#components/ui/input";
+	import { Button } from "#components/ui/button";
+	import { Card } from "#components/ui/card";
+	import { CardHeader } from "#components/ui/card";
+	import { CardTitle } from "#components/ui/card";
+	import { CardContent } from "#components/ui/card";
 
 	let {
 		class: className,
@@ -40,13 +46,6 @@
 
 	const labelFor = (name: string) =>
 		name.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()).trim();
-
-	const inputType = (f: CrudField) => {
-		if (f.type === "boolean") return "checkbox";
-		if (f.type === "date") return "date";
-		if (f.type === "number") return "number";
-		return f.email ? "email" : "text";
-	};
 </script>
 
 <div class={cn("max-w-lg mx-auto mt-6", className)} {...restProps}>
@@ -60,7 +59,7 @@
 			{/if}
 			<form method="POST" class="flex flex-col gap-3">
 				{#each fields as f}
-					{#if f.type === "boolean"}
+					{#if f.inputType === "checkbox"}
 						<div class="flex items-center gap-2">
 							<input
 								type="checkbox"
@@ -68,20 +67,23 @@
 								id={f.name}
 							/>
 							<label class="text-sm" for={f.name}>
-								{labelFor(f.name)}
+								{f.label}
 							</label>
 						</div>
 					{:else}
 						<div class="flex flex-col gap-1">
 							<label class="text-sm font-medium" for={f.name}>
-								{labelFor(f.name)}
+								{f.label}
 							</label>
 							<Input
 								id={f.name}
-								type={inputType(f)}
+								type={f.inputType}
 								bind:value={item[f.name] as string}
 								class="w-full"
 							/>
+							{#each f.messages as msg}
+								<p class="text-destructive text-xs mt-1">{msg}</p>
+							{/each}
 						</div>
 					{/if}
 				{/each}

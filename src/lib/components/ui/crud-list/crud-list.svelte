@@ -19,9 +19,9 @@
 
 <script lang="ts">
 	import { cn } from "#lib/utils.js";
-	import * as Table from "../table";
-	import { Button } from "../button";
-	import { Badge } from "../badge";
+	import * as Table from "#components/ui/table";
+	import { Button } from "#components/ui/button";
+	import { Badge } from "#components/ui/badge";
 
 	let {
 		class: className,

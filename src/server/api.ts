@@ -9,7 +9,7 @@ import {
   ROLES_SUPER_ADMIN_EMAILS,
 } from "$app/env/private";
 import { building } from "$app/env";
-import { auth } from "../modules/auth/server/index";
+import { auth } from "#modules/auth/server/index";
 import { Task } from "#shared/entities/Task.js";
 
 export const api = remultApi({

@@ -100,6 +100,58 @@ describe("scaffold", () => {
     expect(form).not.toContain("createdAt");
   });
 
+  it("renders schema-driven fields with Remult validation messages", async () => {
+    // Pre-create a Task entity with validators so the schema derives messages.
+    fs.mkdirSync(path.join(tmpDir, "src", "shared", "entities"), {
+      recursive: true,
+    });
+    fs.writeFileSync(
+      path.join(tmpDir, "src", "shared", "entities", "Task.ts"),
+      `import { Entity, Fields } from "remult";
+
+@Entity<Task>("tasks", { allowApiCrud: true })
+export class Task {
+  @Fields.string({ required: true, minLength: 1, maxLength: 100 })
+  title = "";
+
+  @Fields.string({ required: false })
+  description = "";
+
+  @Fields.boolean({ required: true, defaultValue: () => false })
+  completed = false;
+}
+`,
+    );
+
+    await scaffold({ entityName: "Task" });
+
+    const form = fs.readFileSync(
+      path.join(
+        tmpDir,
+        "src",
+        "routes",
+        "(panel)",
+        "admin",
+        "task",
+        "new",
+        "+page.svelte",
+      ),
+      "utf8",
+    );
+    // schema-derived fields include label, inputType, messages
+    expect(form).toContain('"label":');
+    expect(form).toContain('"inputType":');
+    expect(form).toContain('"messages":');
+    // title is required with minLength/maxLength -> validation messages present
+    expect(form).toContain("Title is required.");
+    expect(form).toContain("Title must be at least 1 characters.");
+    expect(form).toContain("Title must be at most 100 characters.");
+    // completed is boolean -> checkbox inputType
+    expect(form).toContain('"inputType": "checkbox"');
+    // description is optional -> no "required" message
+    expect(form).not.toContain("Description is required.");
+  });
+
   it("uses CrudList component for the list page", async () => {
     await scaffold({ entityName: "Task" });
 

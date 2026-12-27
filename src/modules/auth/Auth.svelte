@@ -1,7 +1,7 @@
 <script lang="ts">
   import { refreshAll } from "$app/navigation";
   import { remult } from "remult";
-  import { Tile } from "../ui";
+  import { Tile } from "#modules/ui";
 
   import { createAuthClient } from "better-auth/svelte";
 

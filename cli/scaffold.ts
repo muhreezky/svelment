@@ -8,8 +8,8 @@ import { join, relative, resolve } from "path";
 import {
     introspectEntity,
     type EntityInfo,
-    type FieldInfo,
 } from "./introspect.ts";
+import { buildFormSchema, type FormSchema } from "./form-schema.ts";
 
 /** Path to the Remult API config file. */
 const API_PATH = join("src", "server", "api.ts");
@@ -49,6 +49,7 @@ export async function scaffold(options: {
 
     const entityInfo = loadEntity(entityPath);
     entityInfo.entityName = entityName;
+    const schema = buildFormSchema(entityInfo);
     const resource = kebabCase(entityName);
     const routesDir = join(rootDir, "src", "routes", "(panel)", "admin", resource);
 
@@ -96,6 +97,7 @@ export async function scaffold(options: {
             false,
             `new ${entityInfo.entityName}()`,
             crudFormImportPath,
+            schema,
         ),
     );
 
@@ -115,6 +117,7 @@ export async function scaffold(options: {
             true,
             `$derived(data.item ?? new ${entityInfo.entityName}())`,
             crudFormImportPath,
+            schema,
         ),
     );
 
@@ -176,10 +179,13 @@ async function registerEntityInApi(
         }
     }
 
+    // If the entity is already imported under any path, don't add a duplicate import.
+    const alreadyImported = new RegExp(`import\\s*\\{[^}]*\\b${entityName}\\b[^}]*\\}\\s*from`).test(source);
+
     let next = source;
 
     // Add the import line after the last existing import, only if not present.
-    if (!source.includes(importLine)) {
+    if (!source.includes(importLine) && !alreadyImported) {
         const lastImportIdx = source.lastIndexOf("\nimport ");
         if (lastImportIdx !== -1) {
             const insertAt = source.indexOf("\n", lastImportIdx) + 1;
@@ -320,7 +326,7 @@ function renderListPage(
   import { CrudList, type CrudColumn } from "${crudListImportPath}";
 
   let data: PageData = $props();
-  const items = $derived((data.items ?? []) as ${info.entityName}[]);
+  const items = $derived((data.items ?? []) as unknown as Record<string, unknown>[]);
 
   const columns: CrudColumn[] = ${columnsJson};
 
@@ -409,18 +415,25 @@ function renderFormPage(
     isEdit: boolean,
     itemInit: string,
     crudFormImportPath: string,
+    schema: FormSchema,
 ): string {
-    const fields = editableFields(info.fields);
     const fieldsJson = JSON.stringify(
-        fields.map((f) => ({
+        schema.fields.map((f) => ({
             name: f.name,
+            label: f.label,
             type: f.type,
-            email: f.email,
+            inputType: f.inputType,
             required: f.required,
+            minLength: f.minLength,
+            maxLength: f.maxLength,
+            email: f.email,
+            unique: f.unique,
+            messages: f.messages,
         })),
         null,
         2,
     );
+    const editable = editableFields(info.fields);
     const formAction = isEdit ? "update" : "default";
     const repoCall = isEdit
         ? `await remult.repo(${info.entityName}).update(id, item);`
@@ -432,7 +445,7 @@ function renderFormPage(
   import { CrudForm, type CrudField } from "${crudFormImportPath}";
 
   let data: PageData = $props();
-  const item = ${itemInit};
+  const item = ${itemInit} as unknown as Record<string, unknown>;
 
   const fields: CrudField[] = ${fieldsJson};
 
@@ -443,7 +456,7 @@ function renderFormPage(
       const formData = await request.formData();
       ${isEdit ? "const id = params.id as string;" : ""}
       const item = new ${info.entityName}();
-      ${fields
+      ${editable
           .map((f) => `item.${f.name} = ${formValue(f, "formData")};`)
           .join("\n      ")}
       try {

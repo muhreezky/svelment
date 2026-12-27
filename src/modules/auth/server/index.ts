@@ -1,8 +1,8 @@
 import { Module } from "remult/server";
-import { authEntities } from "../authEntities";
+import { authEntities } from "#modules/auth/authEntities";
 import { auth as authConfig } from "./auth";
 import { remult } from "remult";
-import { Roles } from "../../../lib/Roles";
+import { Roles } from "#lib/Roles";
 
 export const auth = (o?: { ROLES_SUPER_ADMIN_EMAILS?: string }) => {
   const superAdmins = new Set(
