@@ -3,6 +3,7 @@
 **Source PRD**: `.claude/prds/svelment.prd.md`
 **Selected Milestone**: #1 CLI + entity-based CRUD generation — developers can generate CRUD resources from a Remult entity
 **Complexity**: Large
+**Status**: complete
 
 ## Summary
 

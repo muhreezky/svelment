@@ -30,8 +30,8 @@ We believe **Svelment rapid CRUD tool** will **make admin panel development fast
 
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
-| 1 | CLI + entity-based CRUD generation | developers can generate CRUD resources from a Remult entity | pending | — |
-| 2 | Form schema + generated inputs | form schema defined in TypeScript transforms to form inputs with Remult validation messages | pending | — |
+| 1 | CLI + entity-based CRUD generation | developers can generate CRUD resources from a Remult entity | complete | .claude/plans/svelment.plan.md |
+| 2 | Form schema + generated inputs | form schema defined in TypeScript transforms to form inputs with Remult validation messages | complete | .claude/plans/svelment.milestone2.plan.md |
 | 3 | Login + registration + RBAC | login page enabled by default, register (disabled by default, add user via CLI), role-based access control | pending | — |
 | 4 | Realtime + nested resources | liveQuery by default, nested resource support | pending | — |
 | 5 | Dashboard + widgets + public landing | main dashboard page, widgets, multiple panel support, default public landing page | pending | — |
