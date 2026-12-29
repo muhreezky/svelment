@@ -23,7 +23,7 @@
 
 <Button
 	size="icon"
-	class="rounded-full"
+	class="rounded-full hover:cursor-pointer"
 	onclick={toggle}
 	aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
 >
