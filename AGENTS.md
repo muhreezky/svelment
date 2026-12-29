@@ -48,7 +48,8 @@ The dev server requires a reachable MySQL database; `createKnexDataProvider` is 
 - `src/lib/` — shared code (`index.ts`, `ROUTES.ts`, `Roles.ts`). Importable via `#lib` alias.
 - `src/modules/auth/` — auth domain: entities, roles, server config, Better-Auth auth object, Svelte component (`Auth.svelte`).
 - `src/modules/ui/` — UI components (`Tile.svelte`).
-- `src/routes/` — SvelteKit routes; only `+` layout + page and the catch-all remult API route exist.
+- `src/routes/` — SvelteKit routes; `+` layout/page, the catch-all remult API route, plus `(auth)` (login/register) and `(panel)/admin` (CRUD) route groups.
+- **Navigation**: when linking/redirecting (`goto`, `location.href`, `<a href>`), use the bare route path (e.g. `/auth/login`, `/admin/task`), never the route-group prefix (`/(panel)/...`).
 
 ## Import aliases
 
