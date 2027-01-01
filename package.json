@@ -21,7 +21,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "auth:generate": "npx -y @better-auth/cli@latest generate --config ./src/modules/auth/server/auth.ts --output ./src/modules/auth/authEntities.ts -y",
-    "prepare": "svelte-kit sync || echo ''"
+    "prepare": "svelte-kit sync || echo ''",
+    "svelment": "tsx cli/index.ts"
   },
   "devDependencies": {
     "@internationalized/date": "^3.12.4",
@@ -44,6 +45,7 @@
     "tailwind-merge": "^3.7.3",
     "tailwind-variants": "^3.3.1",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.18",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
     "vite-plugin-kit-routes": "^1.2.0",

@@ -15,13 +15,17 @@ Add auth UI and access control on top of the existing better-auth + Remult setup
 
 | File | Action | Why |
 | ---- | ------ | --- |
-| `cli/index.ts` | UPDATE | Add `add-user` subcommand parsing email, password, optional role. |
-| `cli/scaffold.ts` | UPDATE | Add `addUser` function that inserts a `User` row via Remult repo (needs DB at runtime; typecheck-safe since data provider skipped when building). |
-| `cli/add-user.test.ts` | CREATE | vitest tests for add-user validation/behavior. |
+| `cli/index.ts` | REWRITE | Dispatch CLI commands via a commands object (`cli/commands/index.ts`) instead of an if/else chain. |
+| `cli/commands/` | CREATE | Directory with one file per CLI command: `scaffold.ts`, `add-user.ts`, `help.ts`, plus `index.ts` registry. |
+| `cli/scaffold.ts` | MOVED | Moved to `cli/commands/scaffold.ts`; handler signature changed to `(args: string[])`. |
+| `cli/add-user.ts` | MOVED | Moved to `cli/commands/add-user.ts`; handler signature changed to `(args: string[])`. |
+| `cli/add-user.test.ts` | UPDATE | Import and call signature updated for new location and args-based interface. |
+| `cli/scaffold.test.ts` | UPDATE | Import and call signature updated for new location and args-based interface. |
 | `src/routes/auth/login/+page.svelte` | CREATE | Login page (enabled by default) using better-auth client `signIn.email`. |
 | `src/routes/auth/register/+page.svelte` | CREATE | Register page; registration disabled by default via `AUTH_REGISTER_ENABLED` env flag (defaults false). |
 | `src/lib/components/ui/auth-form/` | CREATE | Reusable sign-in/sign-up form shadcn-svelte Card/Input/Button composition shared by login/register. |
-| `src/hooks.server.ts` | UPDATE | Redirect unauthenticated users from `/(panel)/admin/*` to `/auth/login`; enforce RBAC role check on admin routes. |
+| `src/hooks.server.ts` | UPDATE | `sequence(handleRemult, handleAuth)` — Remult API runs first, then auth session resolution. |
+| `src/routes/(panel)/+layout.server.ts` | CREATE | RBAC: redirects unauthenticated users from `/(panel)/admin/*` to `/auth/login`; enforces admin role check. |
 | `src/lib/Roles.ts` | UPDATE | Ensure `Admin` role exists for RBAC checks alongside `SuperAdmin`, `Editor`. |
 | `src/modules/auth/Roles_Auth.ts` | UPDATE | Add `Auth_Admin` role constant (already present) and expose for admin-route gating. |
 | `src/server/api.ts` | FIX | May need `Task` import dedup re-check after add-user touches api (not directly). |
@@ -69,7 +73,7 @@ Add auth UI and access control on top of the existing better-auth + Remult setup
 - **Register page** (`src/routes/(auth)/register/`): `+page.server.ts` reads `AUTH_REGISTER_ENABLED` (default `false` via `process.env`); when disabled shows "Registration disabled" message, when enabled shows the `AuthForm` calling `signUp.email`.
 - **Auth form** (`src/lib/components/ui/auth-form/`): reusable shadcn-svelte `Card`/`Input`/`Button` form with email + password inputs, `$state` error and loading, `onsubmit` callback prop.
 - **Env**: added `AUTH_REGISTER_ENABLED` to `src/env.ts`.
-- **CLI** (`cli/index.ts`, `cli/add-user.ts`): new `svelment add-user <email> <password> [role]` command hashes the password via `@better-auth/utils/password` and inserts a `User` + `Account` (provider `credential`) row through `remult.repo` with a knex data provider.
+- **CLI** (`cli/index.ts`, `cli/commands/`): CLI entry now dispatches through a `commands` object (`cli/commands/index.ts`) mapping command names to handler functions. Each handler lives in its own file under `cli/commands/`: `scaffold.ts`, `add-user.ts`, `help.ts`. The `svelment add-user <email> <password> [role]` command hashes the password via `@better-auth/utils/password` and inserts a `User` + `Account` (provider `credential`) row through `remult.repo` with a knex data provider.
 - **RBAC + auth-guard** (`src/hooks.server.ts`, `src/lib/auth.ts`): `handleRBAC` runs after `handleRemult`/`handleAuth`; redirects unauthenticated users from `/admin/*` to `/auth/login?callbackUrl=...`, redirects authenticated-but-unauthorized users to `/auth/login`. Pure `hasRole` lives in `src/lib/auth.ts` (testable, free of server/api imports).
 - **Tests**: `cli/add-user.test.ts` (2 tests), `src/lib/auth.test.ts` (4 tests). vitest config excludes `.agents`, `.claude`, `.svelte-kit`, `dist`, `build`. 23 tests total across 6 files.
 

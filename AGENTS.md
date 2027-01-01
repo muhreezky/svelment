@@ -91,6 +91,18 @@ This repo forces **Svelte 5 runes mode** for all files except `node_modules` (se
 
 SvelteKit v3 (`@sveltejs/kit@3.5.3`) runs on Vite. Run `svelte-kit sync` (part of `npm run check`) to regenerate `$app/*` types after route changes.
 
+## File Size Limits
+
+Keep every source file under **200 lines** of code (excluding blank lines and comments where reasonable). This applies to all files in the project — CLI commands, Svelte components, TypeScript modules, server files, tests, etc. If a file approaches 200 lines, split it into smaller files by responsibility:
+
+- **CLI commands**: each command handler in its own file under `cli/commands/`; split large handlers into `index.ts` + focused sub-modules (e.g. `entity.ts`, `templates.ts`, `api-register.ts`).
+- **Svelte components**: split into smaller composable components or move logic into `.svelte.ts` modules.
+- **TypeScript modules**: extract helpers, types, and template functions into separate files.
+
+**Exceptions**: generated files (`src/lib/ROUTES.ts`, `src/modules/auth/authEntities.ts`) are explicitly "do not edit manually" and are exempt.
+
+When splitting, update imports and keep tests colocated with the code they test.
+
 ## Gotchas
 
 - `authEntities.ts` is generated — editing it by hand will be overwritten by `npm run auth:generate`. Edit `src/modules/auth/server/auth.ts` then regenerate.

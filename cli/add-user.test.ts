@@ -28,7 +28,7 @@ vi.mock("remult/remult-knex", () => ({
 	createKnexDataProvider: vi.fn(() => ({})),
 }));
 
-import { addUser } from "./add-user.ts";
+import { addUser } from "./commands/add-user.ts";
 import { hashPassword } from "@better-auth/utils/password";
 import { remult } from "remult";
 
@@ -45,7 +45,7 @@ describe("addUser", () => {
 	it("inserts a User and an Account with a hashed password", async () => {
 		vi.mocked(hashPassword).mockResolvedValue("hashed:secret123");
 
-		await addUser({ email: "alice@example.com", password: "secret123", role: "admin" });
+		await addUser(["alice@example.com", "secret123", "admin"]);
 
 		expect(remult.repo).toHaveBeenCalledTimes(2);
 		expect(vi.mocked(hashPassword)).toHaveBeenCalledWith("secret123");
@@ -68,7 +68,7 @@ describe("addUser", () => {
 	it("defaults permissions to empty when no role is given", async () => {
 		vi.mocked(hashPassword).mockResolvedValue("hashed:pw");
 
-		await addUser({ email: "bob@example.com", password: "pw" });
+		await addUser(["bob@example.com", "pw"]);
 
 		const userInsert = insertCalls.find((c) => c.entity === "User");
 		expect(userInsert!.data.permissions).toEqual([]);

@@ -1,7 +1,7 @@
 import { createKnexDataProvider } from "remult/remult-knex";
 import { remult } from "remult";
 import { hashPassword } from "@better-auth/utils/password";
-import { User, Account } from "../src/modules/auth/authEntities.ts";
+import { User, Account } from "../../src/modules/auth/authEntities.ts";
 
 const MYSQL_HOST = process.env.MYSQL_HOST ?? "127.0.0.1";
 const MYSQL_DATABASE = process.env.MYSQL_DATABASE ?? "svelment_dev";
@@ -15,8 +15,17 @@ export interface AddUserOptions {
     role?: string;
 }
 
-export async function addUser(options: AddUserOptions): Promise<void> {
-    const { email, password, role } = options;
+export async function addUser(args: string[]): Promise<void> {
+    const email = args[0];
+    const password = args[1];
+    const role = args[2];
+
+    if (!email || !password) {
+        console.error("Usage: svelment add-user <email> <password> [role]");
+        process.exit(1);
+        return;
+    }
+
     const provider = createKnexDataProvider({
         client: "mysql2",
         connection: {

@@ -3,8 +3,9 @@
   "compilerOptions": {
     "strict": true,
     "experimentalDecorators": true,
-    "types": ["$app/types", "node"],
+    "emitDecoratorMetadata": true,
     "allowImportingTsExtensions": true,
+    "types": ["$app/types", "node"],
     "paths": {
       "#lib/*": ["./src/lib/*"],
       "#modules/*": ["./src/modules/*"],
@@ -13,5 +14,5 @@
       "#components/*": ["./src/lib/components/*/index.ts"],
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts", "cli"]
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { scaffold } from "./scaffold.ts";
+import { scaffold } from "./commands/scaffold/index.ts";
 import fs from "fs";
 import path from "path";
 import os from "os";
@@ -24,7 +24,7 @@ describe("scaffold", () => {
   });
 
   it("creates the entity file under src/shared/entities by default", async () => {
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
 
     const entityFile = path.join(
       tmpDir,
@@ -40,7 +40,7 @@ describe("scaffold", () => {
   });
 
   it("generates CRUD route files under the (panel) route group", async () => {
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
 
     const base = path.join(tmpDir, "src", "routes", "(panel)", "admin", "task");
     expect(fs.existsSync(path.join(base, "+page.server.ts"))).toBe(true);
@@ -54,7 +54,7 @@ describe("scaffold", () => {
   });
 
   it("imports the entity with the correct relative path", async () => {
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
 
     const server = fs.readFileSync(
       path.join(
@@ -74,7 +74,7 @@ describe("scaffold", () => {
   });
 
   it("uses CrudForm component for the form page", async () => {
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
 
     const form = fs.readFileSync(
       path.join(
@@ -123,7 +123,7 @@ export class Task {
 `,
     );
 
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
 
     const form = fs.readFileSync(
       path.join(
@@ -153,7 +153,7 @@ export class Task {
   });
 
   it("uses CrudList component for the list page", async () => {
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
 
     const page = fs.readFileSync(
       path.join(
@@ -189,7 +189,7 @@ export const api = remultApi({
 `,
     );
 
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
 
     const api = fs.readFileSync(
       path.join(tmpDir, "src", "server", "api.ts"),
@@ -215,7 +215,7 @@ export const api = remultApi({
 `,
     );
 
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
 
     const api = fs.readFileSync(
       path.join(tmpDir, "src", "server", "api.ts"),
@@ -240,7 +240,7 @@ export const api = remultApi({
 `,
     );
 
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
 
     const api = fs.readFileSync(
       path.join(tmpDir, "src", "server", "api.ts"),
@@ -250,7 +250,7 @@ export const api = remultApi({
   });
 
   it("does nothing when src/server/api.ts does not exist", async () => {
-    await scaffold({ entityName: "Task" });
+    await scaffold(["Task"]);
     expect(
       fs.existsSync(path.join(tmpDir, "src", "server", "api.ts")),
     ).toBe(false);
